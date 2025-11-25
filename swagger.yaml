@@ -1,0 +1,1039 @@
+openapi: 3.0.1
+info:
+  title: Nuapay Accounts Slim REST API
+  description: '**** Nuapay Accounts REST API contract specification ****'
+  termsOfService: https://developer.nuapay.com
+  contact:
+    name: sentenial
+    url: https://sentenial.com
+    email: engineering@sentenial.com
+  license:
+    name: For internal use only
+    url: https://sentenial.com
+  version: 3.18.0
+  x-logo:
+    backgroundColor: '#FFFFFF'
+    url: https://docs.nuapay.com/api/images/logo.png
+servers:
+  - url: https://api.nuapay.com
+tags:
+  - name: Introduction
+    description: |-
+      Welcome to the Nuapay Accounts  REST API.
+  
+      This API reference provides information on available endpoints and how to interact with them.
+  - name: Getting Started
+    description: "To register for the service and get your API key, visit <a href=\"\
+      www.nuapay.com\">www.nuapay.com</a> or e-mail <a href=\"api.support@nuapay.com\"\
+      >api.support@nuapay.com</a>.\n\nIf you would prefer to talk to someone, call 00353\
+      \ (0)1 901 2398.\n\nWe'll have you up and running in no time!  "
+  - name: API Endpoints
+    description: |-
+      Once you have your API key, you can send requests to the following endpoints:
+  
+      `Live: https://api.nuapay.com`
+  
+      `UAT: https://sandbox.nuapay.com/`
+  
+      Our APIs are RESTful and we use JSON format for submitting and retrieving data.
+  
+      <!-- A note on IDs: All IDs used in URIs are encoded. IDs used in request bodies are unencoded. -->
+  
+      To view all available Nuapay REST endpoints, see the [Resources](#resources) sections below.
+  - name: Authentication
+    description: "Access to the API is controlled by HTTP Basic authentication. \n\n\
+      Provide your API key as the basic authentication username, encoded in Base64.\
+      \ No password needs to be provided, however the request must be made from an allowed\
+      \ IP address configured in Nuapay.\n\nAPI authentication header format: \n\n`Authorization:\
+      \ Basic Base64(<API_Key>:)`\n\nAll API requests must be made over HTTPS, calls\
+      \ made over plain HTTP will fail. All API requests must be authenticated.\n  \n\
+      <br>\n> To authorize, use this code:\n\n```bash\n# With curl, you can just pass\
+      \ BASIC auth header \n# (-u option) with each request\n$ curl 'https://api.nuapay.com/schemes/46pkx7o9n5/mandates'\
+      \ \n  -u bb09c2b6a9478720765c757a8bcadf1aa1fb31554566a21118c9c75e26c29686:\n```\n\
+      ```java\n// With java client library use following code to set up your ApiKey\n\
+      ServiceConfiguration serviceConfig = new ServiceConfiguration();\nserviceConfig.setApiKey(\"\
+      bb09c2b6a9478720765c757a8bcadf1aa1fb31554566a21118c9c75e26c29686\");\n\nRetrieveMandateResponse\
+      \ retrieveMandateResponse = \n  new MandateServiceDefault(serviceConfig)\n   \
+      \ .retrieveMandate(\"46pkx7o9n5\", \"46pkx7o9n5\");\n```\n\n> Make sure to replace\
+      \ `bb09c2b6a...` with your API key.\n<br>"
+  - name: Output Encoding Rules
+    description: The code converts untrusted input into a safe form where the input is displayed as data to the user without executing as code in the browser.
+  
+      The implementation is based off the <a href="https://www.owasp.org/index.php/XSS_(Cross_Site_Scripting)_Prevention_Cheat_Sheet#Output_Encoding_Rules_Summary" target="_blank" >OWASP recommendations</a>.
+  - name: Returned Resources
+    description: "All resources returned by endpoints are contained within a resource\
+      \ envelope.\n\nFor single entities, the JSON envelope has the following structure:\n\
+      \nJSON Path | Type | Description\n---- | ---- | -----------\nuri | String | Resource\
+      \ URI\ndata.id | String  | Resource ID\ndata.uri | String  | Resource URI\ndata.*\
+      \ |  | Resource content\n\n\nFor collections, the JSON envelope contains the following\
+      \ structure:\n\nJSON Path | Type | Description\n---- | ---- | -----------\nuri\
+      \  | String | Collection resource URI\ndata | Collection  | Collection of resources\n\
+      data[].id | String  | Resource ID\ndata[].uri | String  | Resource URI\ndata[].*\
+      \ |  | Resource content\ndata.page | Pagination object | Meta-data related to\
+      \ pagination\ndata.sort | Sort object | Meta-data related to sorting (currently\
+      \ empty)\n\n<aside class=\"warning\">\nNOTE: <strong>data.id</strong>  is a Resource\
+      \ ID that is used as an URI parameter. When building the URI to view or update\
+      \ resource the id is to be used. <strong>data.uri</strong> contains ready to use\
+      \ URI of the resource returned.   \n</aside>\n <br>\n > Example response with\
+      \ single entity\n\n``` json\n\n{\n  \"uri\" : \"/files/23qzxn1f7m\",\n  \"data\"\
+      \ : {\n    \"id\" : \"23qzxn1f7m\",\n    \"uri\" : \"/files/23qzxn1f7m\",\n  \
+      \  \"originalFileName\": \"originalFileName.xml\",\n    \"newFileName\": \"newFileName.xml.QUEUED\"\
+      \n  }\n}\n```\n\n> Example response with collection\n\n``` json\n  \n{\n  \"uri\"\
+      \ : \"/schemes/8g3o2yyk2w/mandates\",\n  \"data\" : [ {\n    \"id\" : \"46pkxn8e9n\"\
+      ,\n    \"uri\" : \"/schemes/8g3o2yyk2w/mandates/46pkxn8e9n\",\n    \"mandateId\"\
+      \ : \"b8b7ee91-b403-4ecb-9d98-059746dd8149\",\n    \"debtorName\" : \"Debtor Name\"\
+      ,\n    \"debtorIBAN\" : \"GB94SELN00999976543215\",\n    \"debtorMobileNumber\"\
+      \ : \"0360321312312\",\n    \"mandateStatus\" : \"ACTIVE\",\n    \"creationDate\"\
+      \ : \"2015-07-21\"\n  } \n  ],\n  \"page\" : {\n    \"pageNumber\" : 1,\n    \"\
+      pageSize\" : 1,\n    \"totalElements\" : 1,\n    \"totalPages\" : 1\n  },\n  \"\
+      sort\" : [ ]\n}\n```"
+  - name: Resource IDs
+    description: "The ID is part of resource URI and in this documentation is marked\
+      \ as such by placing it between curly brackets.  Sample scheme resource URI is\
+      \ `/schemes/{schemeId}/mandates/{mandateId}` where `schemeId` and `mandateId`\
+      \ are the Scheme and Mandate Resource IDs accordingly. \n\n<aside class=\"warning\"\
+      >\nNOTE: Resource ID is not a business identifier, it is a technical ID assigned\
+      \ during the POST of a new resource and is available in the response ID property.\
+      \ This ID can then be used to query the resource.\n</aside>\n\n<aside class=\"\
+      notice\">\nNOTE: <strong>data.uri</strong>  is a Resource URI that contains related\
+      \ Resource IDs as well. For complex URIs, where the Resource belongs to another\
+      \ Resource, the  <strong>data.uri</strong> element returns ready to use URI containing\
+      \ all related Resource IDs\n</aside>\n\n[Returned Resources](returned-resources)\
+      \ `data[].id` element contains the Resource ID. In above example [Mandate Resource](#mandate)\
+      \ needs to be retrieved to get the `mandateId` and [Creditor Scheme Resource](#creditor-scheme)\
+      \ needs to be retrieved to get `schemeId`."
+  - name: About Responses
+    description: Every API Request will generate a HTTP Response.  This will contain
+      a HTTP Response Code to indicate the status of the Request.  In addition certain
+      HTTP Responses (400, 422) may generate an Error Response with an Error Code.
+  - name: HTTP Status Codes
+    description: You may encounter the following response codes. Selected response codes will contain more information to help identify problems.
+      <nobr>Status Code</nobr> | Usage
+      ---------- | -------
+      200 | OK -- The request completed successfully.
+      201 | Created -- A new resource has been created successfully. The resource is appended to the response.
+      400 | Bad Request -- The request was malformed. The response body will include an error providing further information.
+      401 | Unauthorized -- Your API key is wrong.
+      403 | Forbidden -- The client has provided a valid Authentication header, but it does not have permission to access this resource.
+      404 | Not Found -- The requested resource did not exist.
+      405 | Method Not Allowed -- When a HTTP method is being requested that isn’t allowed.
+      410 | Gone -- The API requested has been removed from our servers.
+      412 | Precondition Failed -- Certain unmet conditions must be fulfilled before the request to be processed e.g. timestamp is too old.
+      415 | Unsupported Media Type -- If incorrect content type was provided as part of the request (e.g. other than "application/json").
+      422 | Unprocessable Entity -- Used for validation errors. More details will be provided in response body.
+      500 | Internal Server Error -- We had a problem with our server. Try again later and if the problem persists contact the Nuapay application support team.
+      501 | Not Implemented -- When the endpoint is not implemented yet.
+      503 | Service Unavailable -- We're temporarially offline for maintanance. Please try again later.
+  - name: Errors
+    description: "\nWhenever an error response with status `400` or `422` is returned,\
+      \ the body will contain a JSON object that describes the problem. The error object\
+      \ has the following structure:\n\nPath | Type | Description\n---- | ---------\
+      \ | -----------\nreturnCode | String | Error Code\nreturnDescription | String\
+      \ | Error description\ndetails | Array |  The object holds collection of validation\
+      \ errors. It is returned only for `returnCode` equal to `8888`,`9999`.\ndetails[].code\
+      \ | String | Error Code \ndetails[].field | String | JSON path to request object\
+      \ property the error is related to\ndetails[].description | Error description\
+      \ | \ndetails[].resourceUri | String | This property holds existing resource URI\
+      \ in case the validation error states the resource already exist and can't be\
+      \ created. It is returned only for `returnCode` equal to `9999`.\nSee [Error Codes](#error-codes)\
+      \ section for details.\n\n<br>\n > For example, a request that attempts to create\
+      \ a payment schedule with invalid start date will produce a\n`400 Bad Request`\
+      \ response:\n\n``` http\nHTTP/1.1 400 Bad Request\nContent-Type: application/json\n\
+      \n{\n  \"returnCode\" : \"7043\",\n  \"returnDescription\" : \"Start date is invalid\"\
+      \n}\n```"
+  - name: Error Codes
+    description: "The following is a list of error codes with descriptions as returned\
+      \ when a request fails:\n\nCode | Description \n---- | ----------- \n2005 | Debtor\
+      \ Account Validation Error <em>[Create mandate](#create-mandate), [Update mandate](#update-mandate)</em>"
+  - name: Pagination
+    description: "\nNuapay API utilizes offset-based pagination for endpoints returning\
+      \ a collection of resources.\n\nPagination parameters can be passed in URI for\
+      \ GET requests and in Body in POST requests.\n\nTo control pagination, simply\
+      \ include either of 'Page Number' and 'Page Size'  parameters in a request. In\
+      \ the supported responses there will always be a page section added, describing\
+      \ the pagination settings used.\n\n<aside class=\"notice\">\nNOTE: the default\
+      \ value for Page Size is 20 and the maximum value you can set is 100.\n</aside>\n\
+      \n\n<br>\n# In URI \n\nThere are two parameters that control pagination: `pagenumber`,\
+      \ which specifies the page number to retrieve, and `pagesize`, which indicates\
+      \ how many records each page should contain. \n \n <br> \n# In Body \n  \nPath\
+      \ | Type |  Description\n---- | ---- | -----------\npage.pageNumber<em>required</em>|\
+      \ Number | Holds page number to be returned. Default: 1\npage.pageSize<em>required</em>|\
+      \ Number | Holds page size to be returned. Default: 20\n\n<br> \n> e.g. show the\
+      \ 1st page with a maximum of 10 entries per page from all of the available mandates:\n\
+      \n```bash\n$ curl 'https://api.nuapay.com/schemes/46pkx7o9n5/mandates/?pagesize=10&pagenumber=1'\
+      \ \\\n  -u bb09c2b6a9478720765c757a8bcadf1aa1fb31554566a21118c9c75e26c29686: \\\
+      \n```\n``` java\nListMandatesRequestParameters listMandatesRequestParameters =\
+      \ \n  new ListMandatesRequestParameters();\nlistMandatesRequestParameters.setPageSize(10);\n\
+      listMandatesRequestParameters.setPageNumber(1);\n\nListMandatesResponse listMandatesResponse\
+      \ = \n  mandateService.listMandates(\"46pkx7o9n5\", listMandatesRequestParameters);\n\
+      ```\n\n> the response will be:\n\n``` http\nHTTP/1.1 200 OK\nContent-Type: application/json\n\
+      \n{\n  \"uri\" : \"/schemes/46pkx7o9n5/mandates\",\n  \"data\" : [ {\n    \"id\"\
+      \ : \"46pkxn8e9n\",\n    \"uri\" : \"/schemes/8g3o2yyk2w/mandates/46pkxn8e9n\"\
+      ,\n    \"mandateId\" : \"b8b7ee91-b403-4ecb-9d98-059746dd8149\",\n    \"debtorName\"\
+      \ : \"Debtor Name\",\n    \"debtorIBAN\" : \"GB94SELN00999976543215\",\n    \"\
+      debtorMobileNumber\" : \"0360321312312\",\n    \"mandateStatus\" : \"ACTIVE\"\
+      ,\n    \"creationDate\" : \"2015-07-21\"\n  }, {\n    \"id\" : \"nx9kndaejm\"\
+      ,\n    \"uri\" : \"/schemes/8g3o2yyk2w/mandates/nx9kndaejm\",\n    \"mandateId\"\
+      \ : \"a04ee152-505d-4125-b671-5c5318b53842\",\n    \"debtorName\" : \"Debtor Name\"\
+      ,\n    \"debtorIBAN\" : \"GB94SELN00999976543215\",\n    \"debtorMobileNumber\"\
+      \ : \"0360321312312\",\n    \"mandateStatus\" : \"ACTIVE\",\n    \"creationDate\"\
+      \ : \"2015-07-21\"\n  }, {\n    \"id\" : \"vw7kj9gey5\",\n    \"uri\" : \"/schemes/8g3o2yyk2w/mandates/vw7kj9gey5\"\
+      ,\n    \"mandateId\" : \"79839287-54d8-4fab-99cc-cf1808b7a766\",\n    \"debtorName\"\
+      \ : \"Debtor Name\",\n    \"debtorIBAN\" : \"GB94SELN00999976543215\",\n    \"\
+      debtorMobileNumber\" : \"0360321312312\",\n    \"mandateStatus\" : \"ACTIVE\"\
+      ,\n    \"creationDate\" : \"2015-07-21\"\n  } ],\n  \"page\" : {\n    \"pageNumber\"\
+      \ : 1,\n    \"pageSize\" : 3,\n    \"totalElements\" : 3,\n    \"totalPages\"\
+      \ : 1\n  },\n  \"sort\" : [ ]\n}\n```"
+  - name: Current Version
+    description: "The current version of the Nuapay API is version 1.0. Changes may\
+      \ occur to this version of the API without a change in version number if such\
+      \ a change follows our backwards compatibility guidelines. Different versions\
+      \ will be managed via a HTTP header indicating the version of the API which the\
+      \ client is using.\n\nRequests with no version number or an unmatched version\
+      \ number will be treated as version 1.0 requests. "
+  - name: Backwards Compatibility
+    description: "The following changes are considered backwards compatible:\n\n* Adding\
+      \ new API endpoints, new endpoints are independent,\n* Adding new optional request\
+      \ parameters to existing API calls, \n* Adding new response properties to existing\
+      \ API calls. You should pay particular attention to this point if you are mapping\
+      \ your JSON responses to another programming language construct,\n* Changing of\
+      \ the property order in existing API responses,\n* Changing the length of object\
+      \ IDs (object IDs will never exceed 255 characters),\n* Changing the messages\
+      \ returned by validation or other error messages,\n* Output Encoding Rules are\
+      \ applied to some services and will be applied to all services in the future."
+paths:
+  /nuapay/accounts/{accountId}:
+    get:
+      tags:
+        - Nuapay-Accounts
+      summary: Retrieve Account
+      description: Retrieve Account
+      operationId: retrieveAccountUsingGET
+      parameters:
+        - name: accountId
+          in: path
+          description: accountId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponseEnvelope'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - AdminOAuth2:
+            - office_accounts
+            - office_accounts_read
+            - customer_accounts_read
+      x-sentenial:
+        internal: 'true'
+  /nuapay/accounts/{accountId}/balances:
+    get:
+      tags:
+        - Nuapay-Accounts
+      summary: Retrieve balance on account
+      description: Retrieve balance on account
+      operationId: retrieveAccountBalanceUsingGet
+      parameters:
+        - name: accountId
+          in: path
+          description: accountId
+          required: true
+          schema:
+            type: string
+        - name: valuedate
+          in: query
+          description: valuedate
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountBalanceResponseEnvelope'
+              example:
+                uri: /accounts/rmpa5ve4m6/balances
+                data:
+                  - id: null
+                    uri: /accounts/rmpa5ve4m6/balances
+                    balance:
+                      amount: 1000
+                      currency: EUR
+                      creditDebitIndicator: CREDIT
+                      type: BOOKED_BALANCE
+                    timestamp: "1513083481996"
+                    links: [ ]
+                  - id: null
+                    uri: /accounts/rmpa5ve4m6/balances
+                    balance:
+                      amount: 1000
+                      currency: EUR
+                      creditDebitIndicator: CREDIT
+                      type: AVAILABLE_BALANCE
+                    timestamp: "1513083481996"
+                    links: [ ]
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - AdminOAuth2:
+            - office_accounts
+            - office_accounts_read
+            - accounts_read
+      x-sentenial:
+        internal: 'true'
+  /nuapay/accounts/{accountId}/transactions/list:
+    post:
+      tags:
+        - Nuapay-Accounts
+      summary: List account transactions
+      description: List account transactions
+      operationId: listAccountTransactionsUsingPOST
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListAccountTransactionsRequest"
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: Every request will be processed only once per Idempotency-Key. The
+            Idempotency Key will be valid for 24 hours.
+          schema:
+            type: string
+            maxLength: 50
+        - name: accountId
+          in: path
+          description: accountId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionsResponseEnvelope"
+              example:
+                uri: /accounts/w24y3dzo2p/transactions/
+                data:
+                  - id: bzja3ye692
+                    uri: /accounts/w24y3dzo2p/transactions/bzja3ye692
+                    postingDate: "2018-02-07"
+                    transactionType: OUTGOING_CREDIT_TRANSFER
+                    valueDate: "2018-02-07"
+                    amount: 1
+                    currency: EUR
+                    creditDebitIndicator: DEBIT
+                    purposeCode: null
+                    endToEndId: endToEndId1
+                    mandateReference: null
+                    ultimateCreditorId: null
+                    ultimateCreditorName: null
+                    ultimateDebtorId: null
+                    ultimateDebtorName: null
+                    reasonCode: null
+                    reasonProprietary: null
+                    bulkMessageId: null
+                    batchReference: null
+                    unstructuredRemittanceInformation: null
+                    remittanceInfo: remittanceInfo
+                    schemeType: null
+                    numberOfTransactions: null
+                    totalAmount: null
+                    balanceAfterTransaction:
+                      amount: 23781.16
+                      currency: EUR
+                      creditDebitIndicator: CREDIT
+                      type: BOOKED_BALANCE
+                      timestamp: 1652956321012
+                    counterparty:
+                      name: Originator Name
+                      address:
+                        line1: Originator Address Line1
+                        line2: Originator Address Line2
+                        postalCode: "123123"
+                        town: Originator Town
+                        country: PL
+                      account:
+                        iban: GB89SELN00999940483361
+                        bic: SELNGB21
+                        domesticAccountCountry: null
+                        domesticAccountNumber: null
+                        domesticBankCode: null
+                        domesticBranchCode: null
+                        domesticCheckSum: null
+                    creationDateTime: "2022-05-19T10:32:01Z"
+                    creationTimestamp: 1652956321000
+                    links: []
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - AdminOAuth2:
+            - office_accounts
+            - office_accounts_read
+            - accounts_read
+      x-sentenial:
+        internal: 'true'
+components:
+  schemas:
+    AccountResponse:
+      type: object
+      required:
+        - id
+        - uri
+        - identification
+        - currency
+        - status
+        - type
+      properties:
+        id:
+          type: string
+          description: Id of account resource.
+        uri:
+          type: string
+          description: Uri of account resource.
+        organisationId:
+          type: string
+          description: Encoded Id of organisation that owns the account. Returned only for accounts of `CUSTOMER` and `BANK` type.
+        holderName:
+          type: string
+          description: Name of organisation that owns the account. Returned only for accounts of `CUSTOMER` and `BANK` type.
+        name:
+          type: string
+          description: Name of account as assigned by requesting party.
+          minLength: 1
+          maxLength: 70
+        identification:
+          type: string
+          description: Account identification. `IBAN` for `CUSTOMER` and `BANK` Account. Can be `IBAN` or other format for `OFFICE` accounts.
+          pattern: '^[A-Z0-9]*$'
+          minLength: 10
+          maxLength: 34
+        externalId:
+          type: string
+          description: Encoded Id of account in system external to Posting App (OCX Holding Account Id). Returned only for accounts of `CUSTOMER` and `BANK` type.
+        currency:
+          type: string
+          enum:
+            - EUR
+            - GBP
+          description: Account currency
+        status:
+          type: string
+          enum:
+            - ACTIVE
+            - INACTIVE
+          description: Account Status
+        purposeDescription:
+          type: string
+          description: Optional purpose description of the office account.
+          minLength: 0
+          maxLength: 140
+        key:
+          type: string
+          enum:
+            - SAFEGUARDING_ACCOUNT
+            - FEE_ACCOUNT
+            - SETTLEMENT_ACCOUNT
+            - OCX_CONTROL_ACCOUNT
+            - OIP_CONTROL_ACCOUNT
+            - SUB_ACCOUNTS_CONTROL_ACCOUNT
+            - ERROR_SUSPENSE_ACCOUNT
+            - FEE_RECEIVABLE_ACCOUNT
+            - OCX_INSTANT_CONTROL_ACCOUNT
+            - IPM_INSTANT_CONTROL_ACCOUNT
+          description: The Office Account Key is descriptive account identifier that is to be used  in the office accounts configuration for transactions booking scheme. The identifier is optional attribute of the account as not all the office accounts are used in automated booking scheme.
+        generateStatement:
+          type: boolean
+          description: Determine if the Account Statement shall be generated for the account
+        type:
+          type: string
+          enum:
+            - OFFICE
+            - CUSTOMER
+            - BANK
+        creationDateTime:
+          type: string
+          format: date-time
+          description: Date and time the account was creation.
+        lastUpdateDateTime:
+          type: string
+          format: date-time
+          description: Date and time the account was last updated.
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/RestResponseLink'
+    AccountResponseEnvelope:
+      type: object
+      properties:
+        uri:
+          type: string
+          description: Called resource uri.
+        data:
+          $ref: '#/components/schemas/AccountResponse'
+      example:
+        uri: /collectiveaccounts/6bee3razby/accounts
+        data:
+          id: ybee3razby
+          uri: /collectiveaccounts/6bee3razby/accounts/ybee3razby
+          organisationId: null
+          holderName: null
+          name: OCX Nuapay Control Account
+          identification: GB05SELN00999999999999
+          externalId: null
+          currency: EUR
+          status: ACTIVE
+          key: OCX_CONTROL_ACCOUNT
+          generateStatement: true
+          purposeDescription: The account is  used to control transactions movement from and to customer accounts triggered by or send to Origix.
+          type: OFFICE
+          creationDateTime: "2022-05-19T10:32:01Z"
+          lastUpdateDateTime: "2022-05-19T10:32:01Z"
+          links: []
+    Address:
+      type: object
+      properties:
+        line1:
+          type: string
+        line2:
+          type: string
+        postalCode:
+          type: string
+        town:
+          type: string
+        country:
+          type: string
+    CounterParty:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          $ref: '#/components/schemas/Address'
+        account:
+          $ref: '#/components/schemas/CounterPartyAccount'
+    CounterPartyAccount:
+      type: object
+      properties:
+        bic:
+          pattern: '[A-Z]{6,6}[A-Z2-9][A-NP-Z0-9]([A-Z0-9]{3,3}){0,1}'
+          type: string
+        iban:
+          pattern: '[A-Z]{2,2}[0-9]{2,2}[a-zA-Z0-9]{1,30}'
+          type: string
+        domesticAccountNumber:
+          maxLength: 20
+          minLength: 1
+          type: string
+        domesticBankCode:
+          maxLength: 10
+          minLength: 1
+          type: string
+        domesticBranchCode:
+          maxLength: 10
+          minLength: 1
+          type: string
+        domesticCheckSum:
+          maxLength: 2
+          minLength: 1
+          type: string
+        domesticAccountCountry:
+          maxLength: 2
+          minLength: 2
+          type: string
+    ErrorDetail:
+      title: ErrorDetail
+      type: object
+      description: Holds list of input validation errors
+      properties:
+        code:
+          type: string
+          description: Error code
+        description:
+          type: string
+          description: Error description
+        field:
+          type: string
+          description: JSON path to request object property the error is related to
+        resourceUri:
+          type: string
+    ErrorResponse:
+      title: ErrorResponse
+      type: object
+      properties:
+        returnCode:
+          type: string
+          description: Error type code
+        returnDescription:
+          type: string
+          description: Error type description
+        details:
+          type: array
+          description: Holds list of input validation errors
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+    TransactionFilter:
+      type: object
+      properties:
+        valueDateFrom:
+          type: string
+        valueDateTo:
+          type: string
+        amountFrom:
+          type: string
+          minimum: 0
+          maximum: 999999999999.99
+        amountTo:
+          type: string
+          minimum: 0
+          maximum: 999999999999.99
+        remittanceInfo:
+          type: string
+        endToEndId:
+          type: string
+        counterpartyName:
+          type: string
+        counterpartyIban:
+          type: string
+        counterpartyAccountNumber:
+          type: string
+        reference:
+          type: string
+        creditDebitIndicator:
+          type: string
+          enum:
+            - DEBIT
+            - CREDIT
+        type:
+          type: string
+          enum:
+            - FEES
+            - DIRECT_DEBITS
+            - CREDIT_TRANSFERS
+            - INTERNAL
+            - OTHER
+        settlementId:
+          type: string
+          description: Settlement Id as received in the List Settlements for Account Response
+        transactionType:
+          type: array
+          items:
+            type: string
+          description: Transaction Types - allow to filter specific transaction types.
+        createDateFrom:
+          type: string
+          description: Filter by transactions from the specified Create Date. Can be either a date-time (2022-05-19T10:32:01Z) or an epoch-timestamp (1742382710).
+        createDateTo:
+          type: string
+          description: Filter by transactions to the specified Create Date. Can be either a date-time (2022-05-19T10:32:01Z) or an epoch-timestamp (1742382710).
+      example:
+        filter:
+          valueDateFrom: '2025-02-13'
+          valueDateTo: '2025-03-14'
+          amountFrom: 10
+          amountTo: 124
+          remittanceInfo: remittance
+          endToEndId: End to end id
+          counterpartyName: name
+          counterpartyIban: FR7612346543217416767799004
+          creditDebitIndicator: CREDIT
+          type: CREDIT_TRANSFERS
+        page:
+          pageNumber: 1
+          pageSize: 20
+    PageFilter:
+      type: object
+      properties:
+        pageNumber:
+          type: integer
+          format: int32
+          default: 1
+          description: Page number to be returned. Default to '1'.
+        pageSize:
+          type: integer
+          format: int32
+          default: 20
+          description: Number of elements to be returned on single page. Default to '20' elements.
+    ListAccountTransactionsRequest:
+      type: object
+      properties:
+        filter:
+          $ref: "#/components/schemas/TransactionFilter"
+        page:
+          $ref: "#/components/schemas/PageFilter"
+      example:
+        filter:
+          valueDateFrom: 1500542067000
+          valueDateTo: 1518517758000
+          amountFrom: 10
+          amountTo: 50000
+        page:
+          pageNumber: 1
+          pageSize: 1
+    TransactionsResponseEnvelope:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransactionResponse"
+        page:
+          $ref: "#/components/schemas/RestResponsePaginationDetails"
+        sort:
+          type: array
+          items:
+            type: string
+        uri:
+          type: string
+          description: resource Uri
+    TransactionResponse:
+      type: object
+      properties:
+        amount:
+          type: number
+          description: Transaction Amount. Max length without decimals is 12 digits. Decimal separator is '.'. Max two decimal places.
+        account:
+          $ref: "#/components/schemas/Account"
+          description: Information about account related to the transaction.
+        balanceAfterTransaction:
+          $ref: "#/components/schemas/Balance"
+        batchReference:
+          type: string
+          description: Batch reference the transaction was exported in.
+          maxLength: 35
+        bulkMessageId:
+          type: string
+          description: Bulk reference the transaction was exported in.
+          maxLength: 35
+        counterparty:
+          $ref: "#/components/schemas/CounterParty"
+        creditDebitIndicator:
+          type: string
+          enum:
+            - CREDIT
+            - DEBIT
+          description: Transaction Credit / Debit indicator.
+        currency:
+          type: string
+          enum:
+            - EUR
+            - GBP
+          description: Transaction currency
+        endToEndId:
+          type: string
+          maxLength: 35
+          description: Transaction end to end reference.
+        instructionId:
+          type: string
+          maxLength: 70
+        transactionId:
+          type: string
+          maxLength: 70
+        additionalReference:
+          type: string
+          description: The field holds any additional reference is received from the scheme. For `UK Faster Payments' holds the Network ID.
+          maxLength: 70
+        id:
+          type: string
+          description: Resource Id
+        links:
+          type: array
+          items:
+            $ref: "#/components/schemas/RestResponseLink"
+        mandateReference:
+          type: string
+          description: Mandate reference
+        numberOfTransactions:
+          type: integer
+          format: int32
+          description: Number of Transactions in the batch. Used only for Batch Postings
+        originalAccountId:
+          type: string
+          description: This is encodedId of the Sub-Account. The element is returned only for the transactions that happen on Master Account (Current Account) as result of same transaction on Sub-Account.
+        originalAccountName:
+          type: string
+          description: This is Sub-Account name as assigned by customer. Its the name of account with id returned in `originalAccountId`. This field is populated only for Master Account transactions and provide information and indicates that this transaction came originally to Sub-Account.
+        originalTransactionId:
+          type: string
+          description: This is the encodedId of Sub-Account transaction that triggered this Master Account transaction. Only returned for Master Account transactions created on back of Sub-Account received Incoming Credit Transfers.
+        postingDate:
+          type: string
+          format: date
+          description: Date when booking happened on the account
+        purposeCode:
+          type: string
+          maxLength: 5
+          description: Purpose code
+        reasonCode:
+          type: string
+          maxLength: 4
+          description: Reason code
+        reasonProprietary:
+          type: string
+          description: Reason proprietary
+        remittanceInfo:
+          type: string
+          description: Remittance info
+        schemeType:
+          type: string
+          enum:
+            - CORE
+            - B2B
+            - BACS
+          description: Returned only for Direct Debits.
+        totalAmount:
+          type: number
+          description: Total amount of transactions in the Batch. Used only for Batch Postings
+        transactionType:
+          type: string
+          maxLength: 64
+          description: Returns one of Transaction Types
+        ultimateCreditorId:
+          type: string
+          description: Ultimate Creditor ID.
+        ultimateCreditorName:
+          type: string
+          description: Ultimate Creditor name.
+        ultimateDebtorId:
+          type: string
+          description: Ultimate Debtor ID.
+        ultimateDebtorName:
+          type: string
+          description: Ultimate Debtor name
+        unstructuredRemittanceInformation:
+          type: string
+          description: Related Transaction remittance information
+        structuredRemittanceInformation:
+          $ref: "#/components/schemas/StructuredRemittanceInformation"
+        uri:
+          type: string
+          description: resource Uri
+        valueDate:
+          type: string
+          format: date
+          description: Transaction value date.
+        settlementId:
+          type: string
+        creationDateTime:
+          type: string
+          format: date-time
+          description: Date and time that the transaction was created.
+        creationTimestamp:
+          type: integer
+          format: int64
+          description: Transaction creation date time, formatted as an epoch timestamp with milliseconds.
+    Account:
+      type: object
+      properties:
+        id:
+          type: string
+        identification:
+          type: string
+      example:
+        id: 46pkx7o9n5
+        identification: PL61109010140000071219812874
+    Balance:
+      type: object
+      properties:
+        amount:
+          type: number
+          minimum: 0.00
+          description: Balance After Transaction. Decimal separator is '.'. Max two decimal places.
+        creditDebitIndicator:
+          type: string
+          enum:
+            - DEBIT
+            - CREDIT
+          description: Account credit / debit indicator
+        currency:
+          type: string
+          description: Balance currency
+          enum:
+            - EUR
+            - GBP
+        type:
+          type: string
+          enum:
+            - AVAILABLE_BALANCE
+            - BOOKED_BALANCE
+          description: Balance type, in transaction object always 'BOOKED_BALANCE'.
+        timestamp:
+          type: integer
+          format: int64
+          description: Calculation timestamp of the 'Balance After Transaction', formatted as an epoch timestamp with milliseconds.
+    AccountBalanceResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        uri:
+          type: string
+          description: resource Uri
+        balance:
+          $ref: "#/components/schemas/Balance"
+        timestamp:
+          type: integer
+          format: int64
+          description: "The date the balance was queried for. Note: This is not the request date and may be past or future date"
+        links:
+          type: array
+          items:
+            $ref: "#/components/schemas/RestResponseLink"
+    AccountBalanceResponseEnvelope:
+      type: object
+      properties:
+        uri:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountBalanceResponse'
+    RestResponsePaginationDetails:
+      type: object
+      properties:
+        pageNumber:
+          type: integer
+          format: int32
+          description: Page Number
+        pageSize:
+          type: integer
+          format: int32
+          description: Page Size
+        totalElements:
+          type: integer
+          format: int32
+          description: Total Number of elements returned. Response parameter only
+        totalPages:
+          type: integer
+          format: int32
+          description: Total Number of pages returned. Response parameter only
+    RestResponseLink:
+      type: object
+      properties:
+        resourceType:
+          description: Resource Type
+          type: string
+        id:
+          description: Encoded Id of linked resource
+          type: string
+        uri:
+          description: Resource URI
+          type: string
+    StructuredRemittanceInformation:
+      type: object
+      properties:
+        creditorReference:
+          maxLength: 35
+          minLength: 0
+          type: string
+      description: Structured remittance information. Either `remittanceInformation`  or `structuredRemittanceInformation` can be provided.
+  securitySchemes:
+    AdminOAuth2:
+      type: oauth2
+      flows:
+        password:
+          tokenUrl: https://api.nuapay.com/oauth/token_key
+          scopes:
+            accounts_read: Read Customer Accounts
+            office_accounts_read: Read Office Accounts

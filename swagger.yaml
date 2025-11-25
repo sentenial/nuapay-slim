@@ -13,7 +13,7 @@ info:
   version: 3.18.0
   x-logo:
     backgroundColor: '#FFFFFF'
-    url: https://docs.nuapay.com/api/images/logo.png
+    url: https://customer.nuapay.com/wp-content/uploads/2024/08/BD-1508_Nuapay-Logo-Lockups-001-Pos-Mono.png
 servers:
   - url: https://api.nuapay.com
 tags:
@@ -1037,3 +1037,4 @@ components:
           scopes:
             accounts_read: Read Customer Accounts
             office_accounts_read: Read Office Accounts
+
